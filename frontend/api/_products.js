@@ -12,10 +12,17 @@ const CANDIDATE_FILES = [
 
 const CATEGORY_MAP = {
   excel: { key: 'excel', label: 'Excel & Sheets', defaultFormat: '.XLSX' },
-  file: { key: 'file', label: 'Digital Files', defaultFormat: '.PDF' },
-  project: { key: 'project', label: 'Project Templates', defaultFormat: '.ZIP' },
-  portfolio: { key: 'portfolio', label: 'Portfolio Templates', defaultFormat: '.ZIP' },
-  design: { key: 'design', label: 'Design & UI Kits', defaultFormat: '.FIG' }
+  file: { key: 'file', label: 'Digital Files & E-Books', defaultFormat: '.PDF' },
+  project: { key: 'project', label: 'Project Source Kits', defaultFormat: '.ZIP' },
+  portfolio: { key: 'portfolio', label: 'Website & Portfolio Kits', defaultFormat: '.ZIP' },
+  design: { key: 'design', label: 'UI/UX & Figma Kits', defaultFormat: '.FIG' },
+  graphic: { key: 'graphic', label: 'Graphic Design Packs', defaultFormat: '.PSD' },
+  mobile: { key: 'mobile', label: 'Mobile App UI Kits', defaultFormat: '.ZIP' },
+  ai: { key: 'ai', label: 'AI Prompts & Workflows', defaultFormat: '.JSON' },
+  notion: { key: 'notion', label: 'Notion & Systems', defaultFormat: '.PDF' },
+  video: { key: 'video', label: 'Courses & Video Packs', defaultFormat: '.MP4' },
+  plugin: { key: 'plugin', label: 'Plugins & Scripts', defaultFormat: '.ZIP' },
+  social: { key: 'social', label: 'Social & Marketing Kits', defaultFormat: '.ZIP' }
 };
 
 function resolveCategoryMeta(category, categoryKey, fileFormat, fileUrl) {
@@ -25,9 +32,16 @@ function resolveCategoryMeta(category, categoryKey, fileFormat, fileUrl) {
   let meta = CATEGORY_MAP[rawKey] || null;
   if (!meta) {
     if (rawCat.includes('excel') || rawCat.includes('sheet') || rawCat.includes('csv')) meta = CATEGORY_MAP.excel;
-    else if (rawCat.includes('portfolio')) meta = CATEGORY_MAP.portfolio;
-    else if (rawCat.includes('project') || rawCat.includes('code') || rawCat.includes('boilerplate') || rawCat.includes('starter') || rawCat.includes('app')) meta = CATEGORY_MAP.project;
-    else if (rawCat.includes('design') || rawCat.includes('ui') || rawCat.includes('figma') || rawCat.includes('graphic') || rawCat.includes('brand')) meta = CATEGORY_MAP.design;
+    else if (rawCat.includes('portfolio') || rawCat.includes('website')) meta = CATEGORY_MAP.portfolio;
+    else if (rawCat.includes('project') || rawCat.includes('code') || rawCat.includes('boilerplate') || rawCat.includes('starter')) meta = CATEGORY_MAP.project;
+    else if (rawCat.includes('graphic') || rawCat.includes('poster') || rawCat.includes('logo') || rawCat.includes('brand') || rawCat.includes('psd')) meta = CATEGORY_MAP.graphic;
+    else if (rawCat.includes('mobile') || rawCat.includes('ios') || rawCat.includes('android') || rawCat.includes('flutter') || rawCat.includes('react native')) meta = CATEGORY_MAP.mobile;
+    else if (rawCat.includes('ai') || rawCat.includes('prompt') || rawCat.includes('automation') || rawCat.includes('workflow')) meta = CATEGORY_MAP.ai;
+    else if (rawCat.includes('notion') || rawCat.includes('planner') || rawCat.includes('crm')) meta = CATEGORY_MAP.notion;
+    else if (rawCat.includes('video') || rawCat.includes('course') || rawCat.includes('preset') || rawCat.includes('lut')) meta = CATEGORY_MAP.video;
+    else if (rawCat.includes('plugin') || rawCat.includes('script') || rawCat.includes('extension') || rawCat.includes('api')) meta = CATEGORY_MAP.plugin;
+    else if (rawCat.includes('social') || rawCat.includes('marketing') || rawCat.includes('canva') || rawCat.includes('reel')) meta = CATEGORY_MAP.social;
+    else if (rawCat.includes('design') || rawCat.includes('ui') || rawCat.includes('figma')) meta = CATEGORY_MAP.design;
     else if (rawCat.includes('file') || rawCat.includes('pdf') || rawCat.includes('doc') || rawCat.includes('ebook') || rawCat.includes('guide')) meta = CATEGORY_MAP.file;
     else meta = CATEGORY_MAP.excel;
   }

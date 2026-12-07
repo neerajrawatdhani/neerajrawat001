@@ -1036,7 +1036,7 @@
     /* ========= CATEGORY PICKER GRID IN ADD PRODUCT ========= */
     .cat-picker-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
     .cat-card-opt {
@@ -1106,12 +1106,20 @@
       border-radius: 16px;
       box-shadow: var(--shadow-float);
       max-height: 92vh;
+      max-height: 92dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .modal-box.wide { max-width: 920px; }
     .modal-box.narrow { max-width: 440px; }
+    .modal-box > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
 
     .modal-head {
       padding: 16px 22px;
@@ -1143,6 +1151,8 @@
     .modal-body {
       padding: 20px 22px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -1352,7 +1362,7 @@
     /* ========= MODULAR QUOTATION BUILDER & 3-PAGE PDF SHEET ========= */
     .req-modules-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
     .req-check-card {
@@ -1376,6 +1386,98 @@
     }
     .req-check-card input { margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
     .req-check-sub { display: block; font-size: 10.5px; font-weight: 400; color: var(--ink-muted); margin-top: 1px; }
+
+    /* ========= SEARCHABLE SERVICE MULTI-SELECT DROPDOWN ========= */
+    .svc-dd-wrap { position: relative; }
+    .svc-dd-trigger {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .svc-dd-trigger:hover, .svc-dd-trigger.open {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .svc-dd-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .svc-dd-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 310px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-float);
+      z-index: 80;
+      overflow: hidden;
+    }
+    .svc-dd-panel.open { display: flex; flex-direction: column; }
+    .svc-dd-search-box {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--bg-subtle);
+    }
+    .svc-dd-list {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 6px;
+      display: grid;
+      gap: 3px;
+    }
+    .svc-dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.12s;
+      user-select: none;
+    }
+    .svc-dd-item:hover { background: var(--bg-subtle); }
+    .svc-dd-item.active { background: var(--accent-soft); }
+    .svc-dd-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .svc-dd-item-left input { accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .svc-dd-item-sub { display: block; font-size: 10.5px; font-weight: 400; color: var(--ink-muted); }
+    .svc-dd-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); flex-shrink: 0; }
+    .svc-dd-foot {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-hair);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .proposal-sheet-stack {
       display: grid;
@@ -1814,10 +1916,17 @@
             <div class="filter-strip" id="productCatFilterStrip">
               <button type="button" class="filter-chip active" data-cat="all" onclick="setProductCatFilter('all', this)">All Categories</button>
               <button type="button" class="filter-chip" data-cat="excel" onclick="setProductCatFilter('excel', this)">Excel &amp; Sheets</button>
-              <button type="button" class="filter-chip" data-cat="file" onclick="setProductCatFilter('file', this)">Digital Files</button>
-              <button type="button" class="filter-chip" data-cat="project" onclick="setProductCatFilter('project', this)">Project Templates</button>
-              <button type="button" class="filter-chip" data-cat="portfolio" onclick="setProductCatFilter('portfolio', this)">Portfolio Templates</button>
-              <button type="button" class="filter-chip" data-cat="design" onclick="setProductCatFilter('design', this)">Design &amp; UI Kits</button>
+              <button type="button" class="filter-chip" data-cat="file" onclick="setProductCatFilter('file', this)">Digital Files &amp; E-Books</button>
+              <button type="button" class="filter-chip" data-cat="project" onclick="setProductCatFilter('project', this)">Project Source Kits</button>
+              <button type="button" class="filter-chip" data-cat="portfolio" onclick="setProductCatFilter('portfolio', this)">Website &amp; Portfolio</button>
+              <button type="button" class="filter-chip" data-cat="design" onclick="setProductCatFilter('design', this)">UI/UX &amp; Figma</button>
+              <button type="button" class="filter-chip" data-cat="graphic" onclick="setProductCatFilter('graphic', this)">Graphic Design</button>
+              <button type="button" class="filter-chip" data-cat="mobile" onclick="setProductCatFilter('mobile', this)">Mobile App UI</button>
+              <button type="button" class="filter-chip" data-cat="ai" onclick="setProductCatFilter('ai', this)">AI Prompts &amp; Flows</button>
+              <button type="button" class="filter-chip" data-cat="notion" onclick="setProductCatFilter('notion', this)">Notion &amp; Systems</button>
+              <button type="button" class="filter-chip" data-cat="video" onclick="setProductCatFilter('video', this)">Courses &amp; Video</button>
+              <button type="button" class="filter-chip" data-cat="plugin" onclick="setProductCatFilter('plugin', this)">Plugins &amp; Scripts</button>
+              <button type="button" class="filter-chip" data-cat="social" onclick="setProductCatFilter('social', this)">Social &amp; Marketing</button>
             </div>
             <span class="sync-pill" title="Saved directly to server catalog for /shop">
               <span class="sync-dot"></span>
@@ -2057,60 +2166,32 @@
     <form id="productForm" onsubmit="handleSaveProduct(event)">
       <div class="modal-body">
         <input type="hidden" id="editProdId" />
-        <input type="hidden" id="prodCategoryKey" value="excel" />
-        <input type="hidden" id="prodCategory" value="Excel & Sheets" />
 
-        <!-- STEP 1: CATEGORY FIRST (EXPLICIT USER REQUIREMENT) -->
-        <div class="form-field full">
-          <div class="form-label">
-            <span>Step 1 · What are you uploading? Select Product Category First</span>
-            <span class="mono" id="selectedCategorySummary" style="font-size:11px; color:var(--accent);">Excel &amp; Sheets (.XLSX)</span>
+        <!-- STEP 1: CATEGORY DROPDOWN (ALL 12 DIGITAL PRODUCT CATEGORIES + CUSTOM LABEL) -->
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="prodCategoryKey">
+              <span>Product Category *</span>
+              <span class="mono" id="selectedCategorySummary" style="font-size:11px; color:var(--accent);">Excel &amp; Sheets (.XLSX)</span>
+            </label>
+            <select class="select" id="prodCategoryKey" onchange="selectProductCategory(this.value)" required>
+              <option value="excel">Excel &amp; Sheets (.XLSX — GST, P&amp;L, Trackers)</option>
+              <option value="file">Digital Files &amp; E-Books (.PDF — Guides, SOPs, Docs)</option>
+              <option value="project">Project Source Kits (.ZIP — Full-Stack Starters &amp; Code)</option>
+              <option value="portfolio">Website &amp; Portfolio Kits (.ZIP — Agency &amp; Dev Sites)</option>
+              <option value="design">UI/UX &amp; Figma Kits (.FIG — Design Systems &amp; Tokens)</option>
+              <option value="graphic">Graphic Design Packs (.PSD — Logos, Posters, Brand Kits)</option>
+              <option value="mobile">Mobile App UI Kits (.ZIP — Flutter, React Native, iOS)</option>
+              <option value="ai">AI Prompts &amp; Workflows (.JSON — ChatGPT, n8n &amp; Agents)</option>
+              <option value="notion">Notion &amp; Systems (.PDF — CRM, Second Brain, ERP)</option>
+              <option value="video">Courses &amp; Video Packs (.MP4 — Workshops, LUTs, Reels)</option>
+              <option value="plugin">Plugins &amp; Scripts (.ZIP — WP, Shopify &amp; API Tools)</option>
+              <option value="social">Social &amp; Marketing Kits (.ZIP — Ad Creatives &amp; Carousels)</option>
+            </select>
           </div>
-          <div class="cat-picker-grid" id="prodCategoryGrid" role="radiogroup" aria-label="Product Category">
-            <button type="button" class="cat-card-opt selected" data-key="excel" onclick="selectProductCategory('excel')">
-              <div class="cat-opt-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-                <span class="cat-opt-ext">.XLSX</span>
-              </div>
-              <div class="cat-opt-name">Excel &amp; Sheets</div>
-              <div class="cat-opt-hint">Workbooks, GST, Trackers</div>
-            </button>
-
-            <button type="button" class="cat-card-opt" data-key="file" onclick="selectProductCategory('file')">
-              <div class="cat-opt-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span class="cat-opt-ext">.PDF</span>
-              </div>
-              <div class="cat-opt-name">Digital Files</div>
-              <div class="cat-opt-hint">PDFs, SOPs, Docs, Packs</div>
-            </button>
-
-            <button type="button" class="cat-card-opt" data-key="project" onclick="selectProductCategory('project')">
-              <div class="cat-opt-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                <span class="cat-opt-ext">.ZIP</span>
-              </div>
-              <div class="cat-opt-name">Project Templates</div>
-              <div class="cat-opt-hint">Full-Stack Starters &amp; Code</div>
-            </button>
-
-            <button type="button" class="cat-card-opt" data-key="portfolio" onclick="selectProductCategory('portfolio')">
-              <div class="cat-opt-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span class="cat-opt-ext">.ZIP</span>
-              </div>
-              <div class="cat-opt-name">Portfolio Templates</div>
-              <div class="cat-opt-hint">Creator &amp; Dev Websites</div>
-            </button>
-
-            <button type="button" class="cat-card-opt" data-key="design" onclick="selectProductCategory('design')">
-              <div class="cat-opt-top">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                <span class="cat-opt-ext">.FIG</span>
-              </div>
-              <div class="cat-opt-name">Design &amp; UI Kits</div>
-              <div class="cat-opt-hint">Figma Systems &amp; Brand</div>
-            </button>
+          <div class="form-field">
+            <label class="form-label" for="prodCategory">Category Badge Label (Editable)</label>
+            <input class="input" id="prodCategory" type="text" value="Excel & Sheets" placeholder="Custom or selected category badge" />
           </div>
         </div>
 
@@ -2280,14 +2361,26 @@
           </select>
         </div>
         <div class="form-field">
-          <label class="form-label" for="qPackagePreset">Project Package Type</label>
-          <select class="select" id="qPackagePreset" onchange="applyQuotePackagePreset(this.value)">
-            <option value="website-only">Website Only (Frontend / Portfolio / Business)</option>
-            <option value="website-cms" selected>Website + Complete Admin CMS</option>
-            <option value="website-cms-wa">Website + Admin CMS + WhatsApp API</option>
-            <option value="fullstack-api">Full-Stack Web App + REST APIs + DB</option>
-            <option value="ecommerce">E-Commerce Store + Payments</option>
-          </select>
+          <label class="form-label" for="qServiceDropdownBtn">Select Project Services (Searchable Multi-Select)</label>
+          <div class="svc-dd-wrap" id="qServiceDropdownWrap">
+            <button type="button" class="svc-dd-trigger" id="qServiceDropdownBtn" onclick="toggleQuoteServiceDropdown(undefined, event)" aria-haspopup="listbox" aria-expanded="false">
+              <span class="svc-dd-summary" id="qServiceDropdownSummary">Website Only (Selected)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="svc-dd-panel" id="qServiceDropdownPanel" onclick="event.stopPropagation()">
+              <div class="svc-dd-search-box">
+                <input type="search" class="input" id="qServiceSearchInput" placeholder="Search services (Website, CMS, WhatsApp, API, SEO)..." oninput="renderQuoteServiceDropdownList(this.value)" />
+              </div>
+              <div class="svc-dd-list" id="qServiceDropdownList" role="listbox" aria-multiselectable="true"></div>
+              <div class="svc-dd-foot">
+                <span class="mono" id="qServiceDropdownCount" style="font-size:11px; color:var(--ink-muted);">4 selected</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" onclick="applyWebsiteOnlyQuick()">Website Only</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="toggleQuoteServiceDropdown(false)">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="form-field">
           <label class="form-label" for="qBusinessType">Client Industry</label>
@@ -2352,11 +2445,28 @@
         </div>
       </div>
 
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="qClientDomain">Client Business Domain (Website URL — Shown in Quotation)</label>
+          <input class="input mono" id="qClientDomain" type="text" placeholder="e.g. www.gurukulamschool.in or mybusiness.com" oninput="recomputeQuoteSummary()" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="qStatus">Proposal Stage</label>
+          <select class="select" id="qStatus">
+            <option value="In Discussion">In Discussion</option>
+            <option value="Quotation Sent">Quotation Sent</option>
+            <option value="Approved">Approved</option>
+            <option value="Lost">Closed / Lost</option>
+          </select>
+        </div>
+      </div>
+
       <!-- STEP 1: CLIENT REQUIREMENT MODULES -->
       <div class="form-field full">
         <label class="form-label">Select Client Requirements &amp; Comparison Tables Included in PDF</label>
         <div class="req-modules-grid" id="qModulesGrid">
-          <label class="req-check-card checked"><input type="checkbox" id="modWebsite" checked onchange="onQuoteModuleToggle()" /><span>Website Build<span class="req-check-sub">Site or Website + CMS</span></span></label>
+          <label class="req-check-card"><input type="checkbox" id="modWebsiteOnly" onchange="onWebsiteModeToggle('only')" /><span>Website Only<span class="req-check-sub">Frontend Site · No CMS</span></span></label>
+          <label class="req-check-card checked"><input type="checkbox" id="modWebsiteCms" checked onchange="onWebsiteModeToggle('cms')" /><span>Website + CMS<span class="req-check-sub">Full Site + Admin Panel</span></span></label>
           <label class="req-check-card"><input type="checkbox" id="modCustomApi" onchange="onQuoteModuleToggle()" /><span>Custom APIs<span class="req-check-sub">REST, Payment, ERP Sync</span></span></label>
           <label class="req-check-card checked"><input type="checkbox" id="modWhatsapp" checked onchange="onQuoteModuleToggle()" /><span>WhatsApp API<span class="req-check-sub">Meta Cloud + Rate Tables</span></span></label>
           <label class="req-check-card checked"><input type="checkbox" id="modHosting" checked onchange="onQuoteModuleToggle()" /><span>VPS / Hosting<span class="req-check-sub">Cloud Application Server</span></span></label>
@@ -2366,6 +2476,7 @@
           <label class="req-check-card checked"><input type="checkbox" id="modDbComparison" checked onchange="onQuoteModuleToggle()" /><span>DB Companies<span class="req-check-sub">10 Cloud DB Vendors</span></span></label>
           <label class="req-check-card checked"><input type="checkbox" id="modHostingComparison" checked onchange="onQuoteModuleToggle()" /><span>Hosting Companies<span class="req-check-sub">10 Cloud/VPS Providers</span></span></label>
           <label class="req-check-card checked"><input type="checkbox" id="modDomainComparison" checked onchange="onQuoteModuleToggle()" /><span>Domain Companies<span class="req-check-sub">8 Global Registrars</span></span></label>
+          <label class="req-check-card checked"><input type="checkbox" id="modScalingTable" checked onchange="onQuoteModuleToggle()" /><span>Scaling Table<span class="req-check-sub">Annual Budget Bands</span></span></label>
         </div>
       </div>
 
@@ -2418,18 +2529,9 @@
 
       <!-- SCOPE DETAILS -->
       <div class="form-grid" id="wrapWebsiteScope">
-        <div class="form-field">
+        <div class="form-field full">
           <label class="form-label" for="qDevTitle">Primary Deliverable Title</label>
           <input class="input" id="qDevTitle" value="Custom Website + Complete Admin CMS Dashboard" />
-        </div>
-        <div class="form-field">
-          <label class="form-label" for="qStatus">Proposal Stage</label>
-          <select class="select" id="qStatus">
-            <option value="In Discussion">In Discussion</option>
-            <option value="Quotation Sent">Quotation Sent</option>
-            <option value="Approved">Approved</option>
-            <option value="Lost">Closed / Lost</option>
-          </select>
         </div>
         <div class="form-field full">
           <label class="form-label" for="qDevDesc">Included Scope Details</label>
@@ -2614,31 +2716,80 @@
     },
     file: {
       key: 'file',
-      label: 'Digital Files',
+      label: 'Digital Files & E-Books',
       format: '.PDF',
       titlePlaceholder: 'e.g. Client Service Contract & Proposal Pack',
       urlPlaceholder: 'https://neerajrawat.dev/downloads/contract-pack.pdf'
     },
     project: {
       key: 'project',
-      label: 'Project Templates',
+      label: 'Project Source Kits',
       format: '.ZIP',
       titlePlaceholder: 'e.g. Full-Stack SaaS Starter Boilerplate',
       urlPlaceholder: 'https://neerajrawat.dev/downloads/saas-starter.zip'
     },
     portfolio: {
       key: 'portfolio',
-      label: 'Portfolio Templates',
+      label: 'Website & Portfolio Kits',
       format: '.ZIP',
       titlePlaceholder: 'e.g. Editorial 3D Creator Portfolio Kit',
       urlPlaceholder: 'https://neerajrawat.dev/downloads/portfolio-kit.zip'
     },
     design: {
       key: 'design',
-      label: 'Design & UI Kits',
+      label: 'UI/UX & Figma Kits',
       format: '.FIG',
       titlePlaceholder: 'e.g. Studio Component System & Icons',
       urlPlaceholder: 'https://neerajrawat.dev/downloads/ui-kit.fig'
+    },
+    graphic: {
+      key: 'graphic',
+      label: 'Graphic Design Packs',
+      format: '.PSD',
+      titlePlaceholder: 'e.g. Corporate Branding & Poster Kit',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/brand-pack.zip'
+    },
+    mobile: {
+      key: 'mobile',
+      label: 'Mobile App UI Kits',
+      format: '.ZIP',
+      titlePlaceholder: 'e.g. Flutter E-Commerce & Fintech App UI',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/mobile-app-ui.zip'
+    },
+    ai: {
+      key: 'ai',
+      label: 'AI Prompts & Workflows',
+      format: '.JSON',
+      titlePlaceholder: 'e.g. n8n Lead Automation & Prompt Vault',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/ai-workflows.json'
+    },
+    notion: {
+      key: 'notion',
+      label: 'Notion & Systems',
+      format: '.PDF',
+      titlePlaceholder: 'e.g. Agency CRM & Project Operating System',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/notion-os.pdf'
+    },
+    video: {
+      key: 'video',
+      label: 'Courses & Video Packs',
+      format: '.MP4',
+      titlePlaceholder: 'e.g. Motion UI & Website Deployment Masterclass',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/video-course.zip'
+    },
+    plugin: {
+      key: 'plugin',
+      label: 'Plugins & Scripts',
+      format: '.ZIP',
+      titlePlaceholder: 'e.g. WhatsApp Notification Connector Script',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/plugin-script.zip'
+    },
+    social: {
+      key: 'social',
+      label: 'Social & Marketing Kits',
+      format: '.ZIP',
+      titlePlaceholder: 'e.g. Instagram Carousel & Ad Creative Kit',
+      urlPlaceholder: 'https://neerajrawat.dev/downloads/social-kit.zip'
     }
   };
 
@@ -3460,6 +3611,7 @@
 
     const catKey = p.categoryKey || 'excel';
     selectProductCategory(catKey, true);
+    if (p.category) document.getElementById('prodCategory').value = p.category;
 
     document.getElementById('prodTitle').value = p.title || p.name || '';
     document.getElementById('prodFileFormat').value = p.fileFormat || CATEGORY_CATALOG[catKey]?.format || '.ZIP';
@@ -3681,16 +3833,19 @@
             const cMeta = getCurrencyMeta(q.currency);
             const mods = q.modules || {};
             const tags = [];
-            if (mods.website !== false) tags.push('Web');
+            const isWebOnly = Boolean(mods.website !== false && mods.websiteOnly && !mods.adminCms);
+            if (mods.website !== false) tags.push(isWebOnly ? 'Website Only' : 'Web + CMS');
             if (mods.customApi) tags.push('API');
             if (mods.whatsapp !== false) tags.push('WhatsApp');
             if (mods.database !== false) tags.push(q.dbProvider ? q.dbProvider.toUpperCase() : 'DB');
+            const cDomain = q.clientDomain || q.domainName || '';
             return `
               <tr>
                 <td class="mono" style="font-weight:700;">#${escHtml(q.id)}</td>
                 <td>
                   <strong>${escHtml(q.client)}</strong>
                   <div style="font-size:11.5px; color:var(--ink-muted);">${escHtml(q.company || q.email || '')}</div>
+                  ${cDomain ? `<div class="mono" style="font-size:11px; color:var(--accent);">${escHtml(cDomain)}</div>` : ''}
                 </td>
                 <td>
                   <div>${escHtml(q.scope || 'Custom Solution')}</div>
@@ -3789,6 +3944,7 @@
   function removeCustomQuoteItem(idx) {
     customQuoteItems.splice(idx, 1);
     renderCustomQuoteItems();
+    refreshQuoteServiceDropdownSummary();
     recomputeQuoteSummary();
   }
 
@@ -3845,8 +4001,12 @@
   };
 
   function getQuoteModulesState() {
+    const websiteOnly = Boolean(document.getElementById('modWebsiteOnly')?.checked);
+    const adminCms = Boolean(document.getElementById('modWebsiteCms')?.checked);
     return {
-      website: document.getElementById('modWebsite')?.checked !== false,
+      website: websiteOnly || adminCms,
+      websiteOnly,
+      adminCms,
       customApi: Boolean(document.getElementById('modCustomApi')?.checked),
       whatsapp: document.getElementById('modWhatsapp')?.checked !== false,
       hosting: document.getElementById('modHosting')?.checked !== false,
@@ -3855,13 +4015,23 @@
       backups: document.getElementById('modBackups')?.checked !== false,
       dbComparison: document.getElementById('modDbComparison')?.checked !== false,
       hostingComparison: document.getElementById('modHostingComparison')?.checked !== false,
-      domainComparison: document.getElementById('modDomainComparison')?.checked !== false
+      domainComparison: document.getElementById('modDomainComparison')?.checked !== false,
+      scalingTable: document.getElementById('modScalingTable')?.checked !== false
     };
   }
 
   function applyQuoteModulesState(mods = {}) {
+    const legacyWeb = mods.website !== false;
+    const isWebOnly = (mods.websiteOnly !== undefined || mods.adminCms !== undefined)
+      ? Boolean(mods.websiteOnly && !mods.adminCms)
+      : false;
+    const isWebCms = (mods.websiteOnly !== undefined || mods.adminCms !== undefined)
+      ? Boolean(mods.adminCms)
+      : legacyWeb;
+
     const map = {
-      modWebsite: mods.website !== false,
+      modWebsiteOnly: legacyWeb && isWebOnly,
+      modWebsiteCms: legacyWeb && isWebCms,
       modCustomApi: Boolean(mods.customApi),
       modWhatsapp: mods.whatsapp !== false,
       modHosting: mods.hosting !== false,
@@ -3870,7 +4040,8 @@
       modBackups: mods.backups !== false,
       modDbComparison: mods.dbComparison !== false,
       modHostingComparison: mods.hostingComparison !== false,
-      modDomainComparison: mods.domainComparison !== false
+      modDomainComparison: mods.domainComparison !== false,
+      modScalingTable: mods.scalingTable !== false
     };
     Object.entries(map).forEach(([id, val]) => {
       const el = document.getElementById(id);
@@ -3879,58 +4050,232 @@
     onQuoteModuleToggle();
   }
 
-  function applyQuotePackagePreset(preset) {
-    if (preset === 'website-only') {
-      document.getElementById('qDevTitle').value = 'Custom Responsive Website (Frontend & Portfolio Build)';
-      document.getElementById('qDevDesc').value = 'Custom UI/UX design, mobile responsive pages, contact/lead inquiry integration, on-page SEO & cloud launch (No CMS/Database needed)';
-      document.getElementById('qWebsiteFee').value = 18000;
-      document.getElementById('qHostingProvider').value = 'vercel';
-      document.getElementById('qVpsFee').value = 0;
-      document.getElementById('qVpsRen').value = 0;
-      document.getElementById('qDomainFee').value = 1800;
-      document.getElementById('qDomainRen').value = 2200;
-      applyQuoteModulesState({
-        website: true, customApi: false, whatsapp: false, hosting: true, database: false, domain: true, backups: false, dbComparison: false, hostingComparison: true, domainComparison: true
-      });
-    } else if (preset === 'website-cms') {
-      document.getElementById('qDevTitle').value = 'Custom Website + Complete Admin CMS Dashboard';
-      document.getElementById('qDevDesc').value = 'Home, About, Services, Gallery, Enquiries, Responsive UI, Admin CMS Login, SEO & Cloud Deployment';
-      document.getElementById('qWebsiteFee').value = 50000;
-      document.getElementById('qVpsFee').value = 12000;
-      document.getElementById('qVpsRen').value = 15000;
-      applyQuoteModulesState({
-        website: true, customApi: false, whatsapp: false, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true
-      });
-    } else if (preset === 'website-cms-wa') {
-      document.getElementById('qDevTitle').value = 'Custom Website + Complete Admin CMS + WhatsApp API';
-      document.getElementById('qDevDesc').value = 'Responsive Website, Complete Admin CMS Dashboard, Enquiry Pipelines, WhatsApp Business Cloud API & Cloud Deployment';
-      document.getElementById('qWebsiteFee').value = 50000;
-      document.getElementById('qWaFee').value = 8000;
-      document.getElementById('qVpsFee').value = 12000;
-      document.getElementById('qVpsRen').value = 15000;
-      applyQuoteModulesState({
-        website: true, customApi: false, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true
-      });
-    } else if (preset === 'fullstack-api') {
-      document.getElementById('qDevTitle').value = 'Full-Stack Web Application + Custom REST APIs + Cloud DB';
-      document.getElementById('qDevDesc').value = 'Custom Web Application, Role-Based Dashboards, REST API Layer, Managed Cloud Database & Automated Cloud Hosting';
-      document.getElementById('qWebsiteFee').value = 65000;
-      document.getElementById('qApiFee').value = 15000;
-      document.getElementById('qVpsFee').value = 15000;
-      document.getElementById('qVpsRen').value = 18000;
-      applyQuoteModulesState({
-        website: true, customApi: true, whatsapp: false, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true
-      });
-    } else if (preset === 'ecommerce') {
-      document.getElementById('qDevTitle').value = 'E-Commerce Online Store + Admin CMS + Payment Gateway';
-      document.getElementById('qDevDesc').value = 'Product Catalog, Cart & Checkout, Razorpay / Payment Gateway APIs, Order CMS & Instant Digital/Shipping Workflows';
-      document.getElementById('qWebsiteFee').value = 45000;
-      document.getElementById('qApiFee').value = 10000;
-      document.getElementById('qBusinessType').value = 'E-Commerce Store';
-      applyQuoteModulesState({
-        website: true, customApi: true, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true
-      });
+  const PRESET_DEFAULT_TITLES = [
+    'Custom Responsive Website (Website Only)',
+    'Custom Responsive Website (Frontend & Portfolio Build)',
+    'Custom Website + Complete Admin CMS Dashboard',
+    'Custom Website + Complete Admin CMS + WhatsApp API',
+    'Full-Stack Web Application + Custom REST APIs + Cloud DB',
+    'E-Commerce Online Store + Admin CMS + Payment Gateway'
+  ];
+
+  const QUOTE_SERVICE_CATALOG = [
+    { id: 'website_only', kind: 'module', title: 'Website Only', sub: 'Responsive Frontend / Business Site (No CMS)', meta: '₹18,000', keywords: 'website static frontend portfolio business landing site only' },
+    { id: 'admin_cms', kind: 'module', title: 'Admin CMS Dashboard', sub: 'Complete Admin Panel & Content Control', meta: '₹45,000', keywords: 'admin cms dashboard panel login content control' },
+    { id: 'whatsapp', kind: 'module', title: 'WhatsApp Business Cloud API', sub: 'Meta Cloud Setup, Templates & Rate Index', meta: '₹8,000 + ₹3.5k', keywords: 'whatsapp meta business api messaging webhook' },
+    { id: 'custom_api', kind: 'module', title: 'Custom REST APIs & Payments', sub: 'Razorpay / Stripe, Third-Party Webhooks & ERP', meta: '₹12,000', keywords: 'api rest payment razorpay webhook integration' },
+    { id: 'hosting', kind: 'module', title: 'Cloud Hosting / VPS Deployment', sub: 'Vercel / Hostinger / AWS Server Launch', meta: 'Cloud / VPS', keywords: 'hosting vps server vercel aws hostinger cloud' },
+    { id: 'database', kind: 'module', title: 'Cloud Database Setup', sub: 'MongoDB Atlas / PostgreSQL / MySQL Allocation', meta: 'Managed DB', keywords: 'database mongodb supabase sql neon firebase' },
+    { id: 'domain', kind: 'module', title: 'Domain Registration & DNS', sub: '.com / .in Registration + SSL Setup', meta: '₹1,800 / yr', keywords: 'domain url dns registrar ssl namecheap godaddy' },
+    { id: 'backups', kind: 'module', title: 'Automated Cloud Backups', sub: 'Daily Snapshots & Object Storage Reserve', meta: '₹3,000 / yr', keywords: 'backup snapshot cloud storage security' },
+    { id: 'ecommerce', kind: 'addon', title: 'E-Commerce Store & Cart', sub: 'Product Catalog, Checkout & Order Tracking', meta: '+₹20,000', billing: 'one-time', y1: 20000, y2: 0, itemLabel: 'E-Commerce Store, Cart & Order Management', keywords: 'ecommerce shop store cart products orders' },
+    { id: 'crm_leads', kind: 'addon', title: 'CRM & Lead Automation', sub: 'Lead Capture Pipeline & Auto Email Alerts', meta: '+₹12,000', billing: 'one-time', y1: 12000, y2: 0, itemLabel: 'CRM Lead Pipeline & Automated Email Alerts', keywords: 'crm leads contact form automation smtp' },
+    { id: 'seo_speed', kind: 'addon', title: 'Technical SEO & Speed', sub: 'Meta Tags, Sitemap, Schema & Core Web Vitals', meta: '+₹8,000', billing: 'one-time', y1: 8000, y2: 0, itemLabel: 'Technical SEO, Schema & Speed Optimization', keywords: 'seo google search performance analytics sitemap' },
+    { id: 'mobile_app', kind: 'addon', title: 'Mobile App (Android / iOS)', sub: 'Cross-Platform Flutter / React Native App Build', meta: '+₹45,000', billing: 'one-time', y1: 45000, y2: 0, itemLabel: 'Mobile App (Android & iOS Cross-Platform Build)', keywords: 'mobile app android ios flutter react native' },
+    { id: 'ui_ux_figma', kind: 'addon', title: 'Custom UI/UX & Figma Design', sub: 'Custom Brand Identity, Mockups & Prototypes', meta: '+₹12,000', billing: 'one-time', y1: 12000, y2: 0, itemLabel: 'Custom UI/UX Wireframes & Brand Design (Figma)', keywords: 'ui ux design figma wireframe graphic branding' },
+    { id: 'amc_support', kind: 'addon', title: 'Annual AMC & Priority Support', sub: 'Yearly Updates, Security Patches & SLA Support', meta: '+₹15,000 / yr', billing: 'annual', y1: 15000, y2: 15000, itemLabel: 'Annual AMC & Priority Technical Support', keywords: 'amc maintenance support yearly sla updates' }
+  ];
+
+  function isQuoteServiceSelected(svcId, mods = getQuoteModulesState()) {
+    if (svcId === 'website_only') return Boolean(mods.website && !mods.adminCms);
+    if (svcId === 'admin_cms') return Boolean(mods.website && mods.adminCms);
+    if (svcId === 'whatsapp') return Boolean(mods.whatsapp);
+    if (svcId === 'custom_api') return Boolean(mods.customApi);
+    if (svcId === 'hosting') return Boolean(mods.hosting);
+    if (svcId === 'database') return Boolean(mods.database);
+    if (svcId === 'domain') return Boolean(mods.domain);
+    if (svcId === 'backups') return Boolean(mods.backups);
+    return customQuoteItems.some(it => it.serviceKey === svcId);
+  }
+
+  function renderQuoteServiceDropdownList(filterStr) {
+    const listEl = document.getElementById('qServiceDropdownList');
+    if (!listEl) return;
+    const q = String(filterStr ?? document.getElementById('qServiceSearchInput')?.value ?? '').trim().toLowerCase();
+    const mods = getQuoteModulesState();
+
+    const filtered = QUOTE_SERVICE_CATALOG.filter(svc => {
+      if (!q) return true;
+      return [svc.title, svc.sub, svc.keywords, svc.meta].join(' ').toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:14px; text-align:center; font-size:12px; color:var(--ink-muted);">No matching service found. You can also add custom services below.</div>`;
+      return;
     }
+
+    listEl.innerHTML = filtered.map(svc => {
+      const checked = isQuoteServiceSelected(svc.id, mods);
+      return `
+        <label class="svc-dd-item ${checked ? 'active' : ''}" role="option" aria-selected="${checked ? 'true' : 'false'}">
+          <div class="svc-dd-item-left">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleQuoteServiceChoice('${svc.id}', this.checked)" />
+            <span>${escHtml(svc.title)}<span class="svc-dd-item-sub">${escHtml(svc.sub)}</span></span>
+          </div>
+          <span class="svc-dd-meta">${escHtml(svc.meta)}</span>
+        </label>
+      `;
+    }).join('');
+  }
+
+  function refreshQuoteServiceDropdownSummary() {
+    const mods = getQuoteModulesState();
+    const activeNames = [];
+    QUOTE_SERVICE_CATALOG.forEach(svc => {
+      if (isQuoteServiceSelected(svc.id, mods)) activeNames.push(svc.title);
+    });
+    const sumEl = document.getElementById('qServiceDropdownSummary');
+    const cntEl = document.getElementById('qServiceDropdownCount');
+    if (sumEl) {
+      sumEl.textContent = activeNames.length
+        ? (activeNames.length <= 2 ? activeNames.join(' + ') : `${activeNames.slice(0, 2).join(', ')} +${activeNames.length - 2} more`)
+        : 'Select services (e.g. Website Only)...';
+    }
+    if (cntEl) cntEl.textContent = `${activeNames.length} selected`;
+    renderQuoteServiceDropdownList();
+  }
+
+  function toggleQuoteServiceDropdown(forceState, ev) {
+    if (ev) ev.stopPropagation();
+    const panel = document.getElementById('qServiceDropdownPanel');
+    const trigger = document.getElementById('qServiceDropdownBtn');
+    if (!panel || !trigger) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('open');
+    panel.classList.toggle('open', nextOpen);
+    trigger.classList.toggle('open', nextOpen);
+    trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    if (nextOpen) {
+      renderQuoteServiceDropdownList();
+      setTimeout(() => document.getElementById('qServiceSearchInput')?.focus(), 20);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('qServiceDropdownWrap');
+    if (wrap && !wrap.contains(e.target)) toggleQuoteServiceDropdown(false);
+  });
+
+  function toggleQuoteServiceChoice(svcId, isChecked) {
+    const svc = QUOTE_SERVICE_CATALOG.find(x => x.id === svcId);
+    if (!svc) return;
+    const titleEl = document.getElementById('qDevTitle');
+    const descEl = document.getElementById('qDevDesc');
+    const feeEl = document.getElementById('qWebsiteFee');
+    const onlyEl = document.getElementById('modWebsiteOnly');
+    const cmsEl = document.getElementById('modWebsiteCms');
+
+    if (svcId === 'website_only') {
+      if (onlyEl) onlyEl.checked = isChecked;
+      if (isChecked) {
+        if (cmsEl) cmsEl.checked = false;
+        if (titleEl && (!titleEl.value.trim() || PRESET_DEFAULT_TITLES.includes(titleEl.value.trim()))) {
+          titleEl.value = 'Custom Responsive Website (Website Only)';
+        }
+        if (descEl && (!descEl.value.trim() || descEl.value.includes('CMS'))) {
+          descEl.value = 'Custom UI/UX design, mobile responsive pages, inquiry capture synced with Cloud Database, on-page SEO & cloud launch (Website Only — without Admin CMS)';
+        }
+        if (feeEl && (Number(feeEl.value) === 0 || Number(feeEl.value) === 45000 || Number(feeEl.value) === 50000)) {
+          feeEl.value = 18000;
+        }
+      }
+      onQuoteModuleToggle();
+    } else if (svcId === 'admin_cms') {
+      if (cmsEl) cmsEl.checked = isChecked;
+      if (isChecked) {
+        if (onlyEl) onlyEl.checked = false;
+        if (titleEl && (!titleEl.value.trim() || PRESET_DEFAULT_TITLES.includes(titleEl.value.trim()))) {
+          titleEl.value = 'Custom Website + Complete Admin CMS Dashboard';
+        }
+        if (descEl && (!descEl.value.trim() || descEl.value.includes('without Admin CMS'))) {
+          descEl.value = 'Home, About, Services, Gallery, Enquiries, Responsive UI, Admin CMS Login, Cloud Database & Deployment';
+        }
+        if (feeEl && (Number(feeEl.value) === 0 || Number(feeEl.value) === 18000)) {
+          feeEl.value = 45000;
+        }
+      } else {
+        if (onlyEl) onlyEl.checked = true;
+        if (titleEl && PRESET_DEFAULT_TITLES.includes(titleEl.value.trim())) {
+          titleEl.value = 'Custom Responsive Website (Website Only)';
+        }
+        if (feeEl && Number(feeEl.value) === 45000) feeEl.value = 18000;
+      }
+      onQuoteModuleToggle();
+    } else if (svcId === 'whatsapp' || svcId === 'custom_api' || svcId === 'hosting' || svcId === 'database' || svcId === 'domain' || svcId === 'backups') {
+      const modMap = {
+        whatsapp: 'modWhatsapp',
+        custom_api: 'modCustomApi',
+        hosting: 'modHosting',
+        database: 'modDatabase',
+        domain: 'modDomain',
+        backups: 'modBackups'
+      };
+      const el = document.getElementById(modMap[svcId]);
+      if (el) el.checked = isChecked;
+      onQuoteModuleToggle();
+    } else if (svc.kind === 'addon') {
+      const existingIdx = customQuoteItems.findIndex(it => it.serviceKey === svcId);
+      if (isChecked && existingIdx === -1) {
+        customQuoteItems.push({
+          serviceKey: svcId,
+          label: svc.itemLabel,
+          billing: svc.billing,
+          y1: svc.y1,
+          y2: svc.y2
+        });
+      } else if (!isChecked && existingIdx !== -1) {
+        customQuoteItems.splice(existingIdx, 1);
+      }
+      renderCustomQuoteItems();
+      recomputeQuoteSummary();
+    }
+    refreshQuoteServiceDropdownSummary();
+  }
+
+  function applyWebsiteOnlyQuick() {
+    document.getElementById('qDevTitle').value = 'Custom Responsive Website (Website Only)';
+    document.getElementById('qDevDesc').value = 'Custom UI/UX design, mobile responsive pages, inquiry capture synced with Cloud Database, on-page SEO & cloud launch (Website Only — without Admin CMS)';
+    document.getElementById('qWebsiteFee').value = 18000;
+    document.getElementById('qHostingProvider').value = 'vercel';
+    document.getElementById('qVpsFee').value = 0;
+    document.getElementById('qVpsRen').value = 0;
+    document.getElementById('qDomainFee').value = 1800;
+    document.getElementById('qDomainRen').value = 2200;
+    document.getElementById('qDbProvider').value = 'mongodb';
+    document.getElementById('qDbFee').value = 0;
+    document.getElementById('qDbRen').value = 0;
+    document.getElementById('qDbCustomTier').value = 'M0 Free Tier / Starter Cloud DB (Editable Rate)';
+    customQuoteItems = customQuoteItems.filter(it => !it.serviceKey);
+    renderCustomQuoteItems();
+    applyQuoteModulesState({
+      website: true, websiteOnly: true, adminCms: false, customApi: false, whatsapp: false, hosting: true, database: true, domain: true, backups: false, dbComparison: true, hostingComparison: true, domainComparison: true, scalingTable: true
+    });
+    toggleQuoteServiceDropdown(false);
+  }
+
+  function onWebsiteModeToggle(mode) {
+    const onlyEl = document.getElementById('modWebsiteOnly');
+    const cmsEl = document.getElementById('modWebsiteCms');
+    const titleEl = document.getElementById('qDevTitle');
+    const descEl = document.getElementById('qDevDesc');
+
+    if (mode === 'only' && onlyEl?.checked) {
+      if (cmsEl) cmsEl.checked = false;
+      if (titleEl && (!titleEl.value.trim() || PRESET_DEFAULT_TITLES.includes(titleEl.value.trim()))) {
+        titleEl.value = 'Custom Responsive Website (Website Only)';
+      }
+      if (descEl && (!descEl.value.trim() || descEl.value.includes('CMS'))) {
+        descEl.value = 'Custom UI/UX design, mobile responsive pages, contact/inquiry capture synced with Cloud Database, on-page SEO & cloud launch (Website Only — without Admin CMS)';
+      }
+    } else if (mode === 'cms' && cmsEl?.checked) {
+      if (onlyEl) onlyEl.checked = false;
+      if (titleEl && (!titleEl.value.trim() || PRESET_DEFAULT_TITLES.includes(titleEl.value.trim()))) {
+        titleEl.value = 'Custom Website + Complete Admin CMS Dashboard';
+      }
+      if (descEl && descEl.value.includes('without Admin CMS')) {
+        descEl.value = 'Home, About, Services, Gallery, Enquiries, Responsive UI, Admin CMS Login, Cloud Database & Deployment';
+      }
+    }
+    onQuoteModuleToggle();
   }
 
   function onQuoteModuleToggle() {
@@ -3957,6 +4302,7 @@
     toggleEl('wrapDomainProvider', m.domain);
     toggleEl('wrapBackupFee', m.backups);
 
+    refreshQuoteServiceDropdownSummary();
     recomputeQuoteSummary();
   }
 
@@ -3969,34 +4315,37 @@
     document.getElementById('qClientCompany').value = '';
     document.getElementById('qClientEmail').value = '';
     document.getElementById('qClientMobile').value = '';
+    document.getElementById('qClientDomain').value = '';
     document.getElementById('qBusinessType').value = 'Corporate / Business';
-    document.getElementById('qPackagePreset').value = 'website-cms-wa';
-    document.getElementById('qDevTitle').value = 'Custom Website + Complete Admin CMS Dashboard';
-    document.getElementById('qDevDesc').value = 'Home, About, Services/Admissions, Gallery, Enquiries, Responsive UI, Admin CMS Login, SEO & Cloud Deployment';
+    const searchSvcEl = document.getElementById('qServiceSearchInput');
+    if (searchSvcEl) searchSvcEl.value = '';
+    toggleQuoteServiceDropdown(false);
+    document.getElementById('qDevTitle').value = 'Custom Responsive Website (Website Only)';
+    document.getElementById('qDevDesc').value = 'Custom UI/UX design, mobile responsive pages, inquiry capture synced with Cloud Database, on-page SEO & cloud launch (Website Only — without Admin CMS)';
     document.getElementById('qCurrency').value = 'INR';
     document.getElementById('qStatus').value = 'In Discussion';
     document.getElementById('qDbProvider').value = 'mongodb';
-    document.getElementById('qHostingProvider').value = 'hostinger';
+    document.getElementById('qHostingProvider').value = 'vercel';
     document.getElementById('qDomainProvider').value = 'namecheap';
-    document.getElementById('qWebsiteFee').value = 50000;
+    document.getElementById('qWebsiteFee').value = 18000;
     document.getElementById('qApiFee').value = 12000;
     document.getElementById('qWaFee').value = 8000;
-    document.getElementById('qVpsFee').value = 12000;
-    document.getElementById('qVpsRen').value = 15000;
+    document.getElementById('qVpsFee').value = 0;
+    document.getElementById('qVpsRen').value = 0;
     document.getElementById('qDomainFee').value = 1800;
     document.getElementById('qDomainRen').value = 2200;
-    document.getElementById('qDbFee').value = 10000;
-    document.getElementById('qDbRen').value = 10000;
+    document.getElementById('qDbFee').value = 0;
+    document.getElementById('qDbRen').value = 0;
     document.getElementById('qBackupFee').value = 3000;
     document.getElementById('qBackupRen').value = 3000;
     document.getElementById('qWaAllowance').value = 3500;
     document.getElementById('qWaRen').value = 3500;
-    document.getElementById('qDbCustomTier').value = '';
+    document.getElementById('qDbCustomTier').value = 'M0 Free Tier / Starter Cloud DB (Editable Rate)';
     document.getElementById('qCustomNotes').value = '';
     customQuoteItems = [];
     renderCustomQuoteItems();
     applyQuoteModulesState({
-      website: true, customApi: false, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true
+      website: true, websiteOnly: true, adminCms: false, customApi: false, whatsapp: false, hosting: true, database: true, domain: true, backups: false, dbComparison: true, hostingComparison: true, domainComparison: true, scalingTable: true
     });
     openModal('modalQuoteBuilder');
   }
@@ -4038,7 +4387,11 @@
     document.getElementById('qClientCompany').value = q.company || '';
     document.getElementById('qClientEmail').value = q.email || '';
     document.getElementById('qClientMobile').value = q.phone || '';
+    document.getElementById('qClientDomain').value = q.clientDomain || q.domainName || '';
     document.getElementById('qBusinessType').value = q.category || 'Corporate / Business';
+    const searchSvcEl = document.getElementById('qServiceSearchInput');
+    if (searchSvcEl) searchSvcEl.value = '';
+    toggleQuoteServiceDropdown(false);
     document.getElementById('qCurrency').value = q.currency || 'INR';
     document.getElementById('qDevTitle').value = q.scope || '';
     document.getElementById('qDevDesc').value = q.scopeDesc || '';
@@ -4065,7 +4418,7 @@
     document.getElementById('qCustomNotes').value = q.notes || '';
     customQuoteItems = Array.isArray(q.customItems) ? q.customItems.map(x => ({ ...x })) : [];
     renderCustomQuoteItems();
-    applyQuoteModulesState(q.modules || { website: true, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true });
+    applyQuoteModulesState(q.modules || { website: true, websiteOnly: false, adminCms: true, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true, scalingTable: true });
     openModal('modalQuoteBuilder');
   }
 
@@ -4092,6 +4445,7 @@
     const validCustom = customQuoteItems
       .filter(it => it && String(it.label || '').trim())
       .map(it => ({
+        ...(it.serviceKey ? { serviceKey: String(it.serviceKey) } : {}),
         label: String(it.label).trim(),
         billing: it.billing === 'annual' ? 'annual' : 'one-time',
         y1: Number(it.y1) || 0,
@@ -4110,6 +4464,7 @@
       currency: cMeta.code,
       sym: cMeta.sym,
       locale: cMeta.locale,
+      clientDomain: document.getElementById('qClientDomain')?.value.trim() || '',
       modules: mods,
       customItems: validCustom,
       dbCustomTier: document.getElementById('qDbCustomTier')?.value.trim() || '',
@@ -4153,6 +4508,7 @@
         clientCompany: document.getElementById('qClientCompany').value.trim(),
         clientEmail,
         clientMobile: document.getElementById('qClientMobile').value.trim(),
+        clientDomain: m.clientDomain,
         businessType: m.businessType,
         currency: m.currency,
         modules: m.modules,
@@ -4214,21 +4570,24 @@
     const orgTitle = (cfg.clientCompany || cfg.clientName || 'CLIENT').toUpperCase();
     const dateStr = cfg.quoteDate || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
     const ref = cfg.quoteNumber || 'DT-2026-001';
+    const clientDomain = String(cfg.clientDomain || cfg.domainName || '').trim();
+    const businessSector = String(cfg.businessType || 'Corporate / Business').trim();
+    const isWebsiteOnly = Boolean(m.website !== false && m.websiteOnly && !m.adminCms);
 
     const subtitleParts = [];
-    if (m.website !== false) subtitleParts.push(cfg.devTitle || 'Custom Website');
+    if (m.website !== false) subtitleParts.push(cfg.devTitle || (isWebsiteOnly ? 'Custom Website (Website Only)' : 'Custom Website + Admin CMS'));
     if (m.customApi) subtitleParts.push('REST API & Integrations');
     if (m.whatsapp !== false) subtitleParts.push('WhatsApp Business API');
 
     const oneTimeRows = [];
-    if (m.website !== false) oneTimeRows.push([cfg.devTitle || 'Website + Complete Admin Content-Management Dashboard', cfg.web]);
+    if (m.website !== false) oneTimeRows.push([cfg.devTitle || (isWebsiteOnly ? 'Custom Responsive Website (Website Only)' : 'Website + Complete Admin Content-Management Dashboard'), cfg.web]);
     if (m.customApi) oneTimeRows.push([cfg.apiTitle || 'Custom REST APIs, Webhooks & Third-Party Service Integration', cfg.api]);
     if (m.whatsapp !== false) oneTimeRows.push(['WhatsApp Cloud API integration allowance (additional)', cfg.wa]);
     customItems.filter(i => i.billing === 'one-time').forEach(i => oneTimeRows.push([i.label, i.y1]));
 
     const operatingRows = [];
     if (m.hosting !== false) operatingRows.push([hostLabel + ' (application + API)', cfg.vps, 'Estimated Year 1']);
-    if (m.domain !== false) operatingRows.push([domLabel, cfg.dom, 'Estimated initial cost']);
+    if (m.domain !== false) operatingRows.push([domLabel + (clientDomain ? ` (${clientDomain})` : ''), cfg.dom, clientDomain ? `Domain: ${clientDomain}` : 'Estimated initial cost']);
     if (m.database !== false) operatingRows.push([dbMeta.name, cfg.db, dbBasisText]);
     if (m.backups !== false) operatingRows.push(['Backup / cloud storage', cfg.bak, 'Budget reserve']);
     if (m.whatsapp !== false) operatingRows.push(['Meta WhatsApp messaging', cfg.waAl, 'Usage illustration on Page 2']);
@@ -4247,7 +4606,7 @@
     const totalPages = showPage2 ? 3 : 2;
     const footerHtml = pNum => `
       <div class="prop-footer">
-        <span>${escHtml(orgTitle)} | ANNUAL COST PROPOSAL (#${escHtml(ref)} · ${escHtml(cMeta.code)})</span>
+        <span>${escHtml(orgTitle)}${clientDomain ? ` (${escHtml(clientDomain)})` : ''} | ANNUAL COST PROPOSAL (#${escHtml(ref)} · ${escHtml(cMeta.code)})</span>
         <span>Page ${pNum} of ${totalPages}</span>
       </div>
     `;
@@ -4258,11 +4617,16 @@
           <div style="margin-bottom:14px;">
             <h1 class="prop-h1">${escHtml(orgTitle)}</h1>
             <p class="prop-sub">${escHtml(subtitleParts.join(', '))} | Annual Cost Proposal (${escHtml(cMeta.code)}) | ${escHtml(dateStr)}</p>
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+              ${clientDomain ? `<span style="background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE; padding:2px 9px; border-radius:4px; font-size:11px; font-weight:700;">Business Domain: ${escHtml(clientDomain)}</span>` : ''}
+              <span style="background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; padding:2px 9px; border-radius:4px; font-size:11px; font-weight:600;">Industry: ${escHtml(businessSector)}</span>
+              ${m.website !== false ? `<span style="background:#F8FAFC; color:#0F2843; border:1px solid #CBD5E1; padding:2px 9px; border-radius:4px; font-size:11px; font-weight:700;">Package: ${isWebsiteOnly ? 'Website Only (Frontend + DB)' : 'Website + Admin CMS'}</span>` : ''}
+            </div>
           </div>
 
           <h3 class="prop-sec-h">Project overview</h3>
           <p class="prop-note" style="font-size:12px; color:#1E293B;">
-            Development of modular digital systems for <strong>${escHtml(cfg.clientCompany || cfg.clientName)}</strong> covering ${escHtml(subtitleParts.join(' with '))}${m.database !== false ? ` backed by ${escHtml(dbMeta.name)}` : ''}. All figures are quoted in <strong>${escHtml(cMeta.code)} (${escHtml(cMeta.sym.trim())})</strong> and represent indicative annual planning budgets, not vendor invoices.
+            Development of modular digital systems for <strong>${escHtml(cfg.clientCompany || cfg.clientName)}</strong> (${escHtml(businessSector)}${clientDomain ? ` · Domain: <strong>${escHtml(clientDomain)}</strong>` : ''}) covering ${escHtml(subtitleParts.join(' with '))}${m.database !== false ? ` backed by ${escHtml(dbMeta.name)}` : ''}. All figures are quoted in <strong>${escHtml(cMeta.code)} (${escHtml(cMeta.sym.trim())})</strong> and represent indicative annual planning budgets, not vendor invoices.
           </p>
 
           ${oneTimeRows.length ? `
@@ -4394,9 +4758,10 @@
         <div>
           <div style="margin-bottom:16px;">
             <h1 class="prop-h1">CLOUD PROVIDERS, SCALING &amp; SUMMARY</h1>
-            <p class="prop-sub">Infrastructure growth allowances, cloud vendor comparisons and commercial summary</p>
+            <p class="prop-sub">Infrastructure growth allowances, cloud vendor comparisons and commercial summary${clientDomain ? ` (${escHtml(clientDomain)})` : ''}</p>
           </div>
 
+          ${m.scalingTable !== false ? `
           <h3 class="prop-sec-h">Infrastructure scaling — annual budget bands</h3>
           <table class="prop-tbl" style="text-align:center;">
             <thead>
@@ -4414,6 +4779,7 @@
               <tr><td style="text-align:left; font-weight:700;">High usage</td><td class="mono">₹30k–60k+</td><td class="mono">₹65k–90k+</td><td class="mono">₹8k–25k+</td><td class="mono" style="font-weight:700;">₹103k–175k+</td></tr>
             </tbody>
           </table>
+          ` : ''}
 
           ${(m.database !== false && m.dbComparison !== false) ? `
             <h3 class="prop-sec-h">Database companies &amp; cloud provider options</h3>
@@ -4432,7 +4798,7 @@
           ` : ''}
 
           ${(m.domain !== false && m.domainComparison !== false) ? `
-            <h3 class="prop-sec-h">Domain registrar companies</h3>
+            <h3 class="prop-sec-h">Domain registrar companies${clientDomain ? ` — ${escHtml(clientDomain)}` : ''}</h3>
             <table class="prop-tbl">
               <thead><tr><th>Domain Registrar</th><th>Company</th><th>Typical Annual Cost</th><th>Highlights</th></tr></thead>
               <tbody>${domainRowsHtml}</tbody>
@@ -4468,8 +4834,8 @@
             <div>https://www.mongodb.com/docs/atlas/billing/atlas-flex-costs/ · https://supabase.com/pricing</div>
             <div>https://www.hostinger.com/in/vps-hosting · https://www.namecheap.com</div>
           </div>
-          <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:11.5px; color:#1E293B;">
-            <span>Prepared for: <strong>${escHtml(cfg.clientCompany || cfg.clientName)}</strong> | Date: ${escHtml(dateStr)}</span>
+          <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:11.5px; color:#1E293B;">
+            <span>Prepared for: <strong>${escHtml(cfg.clientCompany || cfg.clientName)}</strong>${clientDomain ? ` · Domain: <strong>${escHtml(clientDomain)}</strong>` : ''} | ${escHtml(businessSector)} | Date: ${escHtml(dateStr)}</span>
             <span><strong>Neeraj Rawat</strong> · Dhani Tech (+91 87081 67959)</span>
           </div>
         </div>
@@ -4486,6 +4852,7 @@
       quoteNumber: document.getElementById('qQuoteNumber').value || 'DT-2026-001',
       clientName: document.getElementById('qClientName').value || 'Client',
       clientCompany: document.getElementById('qClientCompany').value || '',
+      clientDomain: document.getElementById('qClientDomain')?.value.trim() || '',
       currency: document.getElementById('qCurrency').value,
       devTitle: document.getElementById('qDevTitle').value,
       devDesc: document.getElementById('qDevDesc').value,
@@ -4501,7 +4868,7 @@
   function previewSavedQuotePdf(qId) {
     const q = quotationsData.find(x => String(x.id) === String(qId));
     if (!q) return;
-    const mods = q.modules || { website: true, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true };
+    const mods = q.modules || { website: true, websiteOnly: false, adminCms: true, whatsapp: true, hosting: true, database: true, domain: true, backups: true, dbComparison: true, hostingComparison: true, domainComparison: true, scalingTable: true };
     const web = mods.website !== false ? Number(q.websiteDevFee ?? q.valNum ?? 50000) : 0;
     const api = mods.customApi ? Number(q.apiIntegrationFee ?? 12000) : 0;
     const wa = mods.whatsapp !== false ? Number(q.waIntegrationFee ?? 8000) : 0;
@@ -4526,6 +4893,8 @@
       quoteNumber: q.id,
       clientName: q.client,
       clientCompany: q.company,
+      clientDomain: q.clientDomain || q.domainName || '',
+      businessType: q.category || 'Corporate / Business',
       currency: q.currency || 'INR',
       modules: mods,
       customItems: customList,

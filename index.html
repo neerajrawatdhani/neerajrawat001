@@ -2640,7 +2640,7 @@ function renderProductsCards(products) {
           <!-- Single Direct Buy Button with Razorpay Modal -->
           <div>
             <button type="button" class="pill pill--dark" onclick="buyNowDirect('${p.id}')" style="width: 100%; cursor: pointer; background: var(--accent, #e8a87c); color: #000; font-weight: 800; font-size: 0.92rem; border: none; padding: 12px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s, filter 0.15s; box-shadow: 0 4px 14px rgba(232, 168, 124, 0.25);" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
-              <span>⚡ Buy Now · Razorpay</span>
+              <span>Shop Now</span>
             </button>
           </div>
         </div>
@@ -2804,7 +2804,17 @@ $('#checkoutForm')?.addEventListener('submit', async e => {
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
+              razorpay_signature: response.razorpay_signature,
+              buyer: { name, email, phone },
+              totalAmount: total,
+              items: activeCheckoutItems.map(x => ({
+                id: x.id,
+                title: x.title,
+                priceNum: x.price,
+                category: x.category,
+                fileFormat: x.fileFormat,
+                downloadUrl: x.downloadUrl
+              }))
             })
           });
 
@@ -2819,7 +2829,7 @@ $('#checkoutForm')?.addEventListener('submit', async e => {
             payBtn.style.color = '#fff';
           }
 
-          handlePaymentSuccess(response.razorpay_payment_id || 'RZP_VERIFIED');
+          handlePaymentSuccess(response.razorpay_payment_id || 'RZP_VERIFIED', verifyData);
         } catch (vErr) {
           alert('Payment verification failed: ' + vErr.message);
           if (payBtn) {
@@ -2841,38 +2851,40 @@ $('#checkoutForm')?.addEventListener('submit', async e => {
     rzp.open();
     return;
   } catch (err) {
-    console.warn('Standard order creation fell back:', err);
+    console.error('Razorpay checkout initialization error:', err);
     if (payBtn) {
       payBtn.innerHTML = origBtnHtml;
       payBtn.disabled = false;
     }
-    // Direct download delivery fallback if server unreachable
-    handlePaymentSuccess('DIRECT_ORDER');
+    alert('Unable to start Razorpay checkout: ' + (err.message || 'Please check connection or contact support on WhatsApp.'));
     return;
   }
 });
 
-function handlePaymentSuccess(refId) {
+function handlePaymentSuccess(refId, verifyData) {
   const name = $('#coName')?.value || 'Client';
   const email = $('#coEmail')?.value || '';
   const phone = $('#coPhone')?.value || '';
   const total = activeCheckoutItems.reduce((s, x) => s + (x.price || 0), 0);
   const titles = activeCheckoutItems.map(x => x.title).join(', ');
 
-  // Automation: Post order to leads API
-  fetch('/api/contact', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name,
-      email,
-      mobile: phone,
-      channel: 'Digital Store Payment',
-      service: 'Store: ' + titles,
-      budget: '₹' + total.toLocaleString('en-IN') + ' (Paid Ref: ' + refId + ')',
-      project: `[DIGITAL STORE PURCHASE - PAID ORDER]\nItems: ${titles}\nTotal Paid: ₹${total}\nRef ID: ${refId}\nCustomer: ${name} (${phone}, ${email})\nDownloads Delivered Online.`
-    })
-  }).catch(() => {});
+  // Fallback CRM lead log only if verify-payment didn't already log it server-side
+  if (!verifyData || !verifyData.crmLogged) {
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        email,
+        mobile: phone,
+        channel: 'Digital Store Payment',
+        service: 'Store: ' + titles,
+        budget: '₹' + total.toLocaleString('en-IN') + ' (Paid Ref: ' + refId + ')',
+        project: `[DIGITAL STORE PURCHASE - PAID ORDER]\nItems: ${titles}\nTotal Paid: ₹${total}\nRef ID: ${refId}\nCustomer: ${name} (${phone}, ${email})\nDownloads Delivered Online.`,
+        consent: true
+      })
+    }).catch(() => {});
+  }
 
   // Automation: Show instant download links
   if ($('#coFormBox')) $('#coFormBox').style.display = 'none';

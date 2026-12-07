@@ -110,6 +110,7 @@ module.exports = async (req, res) => {
     apiTitle: body.apiTitle || 'Custom REST APIs, Webhooks & Third-Party Service Integration',
     apiDesc: body.apiDesc || 'Authenticated API endpoints, payment/ERP connectors, delivery webhooks & structured error logging',
     businessType: body.businessType || 'Corporate / Business',
+    clientDomain: String(body.clientDomain || body.domainName || '').trim(),
     modules: body.modules || {},
     hostingProvider: body.hostingProvider || 'hostinger',
     dbProvider: body.dbProvider || 'mongodb',
@@ -144,6 +145,8 @@ module.exports = async (req, res) => {
     email: proposalPayload.clientEmail,
     phone: proposalPayload.clientMobile,
     category: proposalPayload.businessType,
+    clientDomain: proposalPayload.clientDomain,
+    domainName: proposalPayload.clientDomain,
     scope: proposalPayload.devTitle,
     scopeDesc: proposalPayload.devDesc,
     apiTitle: proposalPayload.apiTitle,
@@ -239,7 +242,7 @@ module.exports = async (req, res) => {
       to: proposalPayload.clientEmail.trim(),
       cc: smtpUser,
       replyTo: smtpUser,
-      subject: `Annual Cost Proposal #${qId} for ${proposalPayload.clientCompany ? `${proposalPayload.clientCompany} (${validName})` : validName} — Dhani Tech`,
+      subject: `Annual Cost Proposal #${qId} for ${proposalPayload.clientCompany ? `${proposalPayload.clientCompany} (${validName})` : validName}${proposalPayload.clientDomain ? ` [${proposalPayload.clientDomain}]` : ''} — Dhani Tech`,
       html: emailHtml
     });
 

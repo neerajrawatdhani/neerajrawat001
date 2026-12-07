@@ -1,5 +1,7 @@
 const DEFAULT_MODULES = {
   website: true,
+  websiteOnly: false,
+  adminCms: true,
   customApi: false,
   whatsapp: true,
   hosting: true,
@@ -8,7 +10,8 @@ const DEFAULT_MODULES = {
   backups: true,
   dbComparison: true,
   hostingComparison: true,
-  domainComparison: true
+  domainComparison: true,
+  scalingTable: true
 };
 
 const CURRENCIES = {
@@ -91,6 +94,7 @@ function normalizeCustomItems(items) {
   return items
     .filter(it => it && String(it.label || '').trim())
     .map(it => ({
+      ...(it.serviceKey ? { serviceKey: String(it.serviceKey) } : {}),
       label: String(it.label).trim(),
       billing: it.billing === 'annual' ? 'annual' : 'one-time',
       y1: Number(it.y1) || 0,
@@ -131,7 +135,14 @@ function renderProviderComparisonTable(title, colName, providersMap, selectedKey
 }
 
 function computeProposalMath(data) {
-  const modules = { ...DEFAULT_MODULES, ...(data.modules || {}) };
+  const rawMods = data.modules || {};
+  const modules = { ...DEFAULT_MODULES, ...rawMods };
+  if (rawMods.website !== undefined && rawMods.websiteOnly === undefined && rawMods.adminCms === undefined) {
+    modules.adminCms = rawMods.website !== false;
+    modules.websiteOnly = false;
+  } else if (rawMods.websiteOnly !== undefined || rawMods.adminCms !== undefined) {
+    modules.website = Boolean(rawMods.websiteOnly || rawMods.adminCms);
+  }
   const cMeta = getCurrencyMeta(data.currency);
   const customItems = normalizeCustomItems(data.customItems);
 
@@ -179,6 +190,9 @@ function buildProposalEmailHtml(data) {
   const clientHeading = (data.clientCompany || data.clientName || 'Client').toUpperCase();
   const quoteDate = data.quoteDate || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   const quoteRef = data.quoteNumber || data.id || 'DT-2026-001';
+  const clientDomain = String(data.clientDomain || data.domainName || '').trim();
+  const businessSector = String(data.businessType || 'Corporate / Business').trim();
+  const isWebsiteOnly = Boolean(modules.website && modules.websiteOnly && !modules.adminCms);
 
   const dbInfo = DB_PROVIDERS[data.dbProvider || 'mongodb'] || DB_PROVIDERS.mongodb;
   const dbBasisText = String(data.dbCustomTier || '').trim() || dbInfo.tier;
@@ -186,21 +200,21 @@ function buildProposalEmailHtml(data) {
   const domInfo = DOMAIN_PROVIDERS[data.domainProvider || 'namecheap'] || DOMAIN_PROVIDERS.namecheap;
 
   const enabledParts = [];
-  if (modules.website) enabledParts.push(data.devTitle || 'Custom Website');
+  if (modules.website) enabledParts.push(data.devTitle || (isWebsiteOnly ? 'Custom Website (Website Only)' : 'Custom Website + Admin CMS'));
   if (modules.customApi) enabledParts.push('REST / Third-Party API Integration');
   if (modules.whatsapp) enabledParts.push('WhatsApp Business API');
   if (modules.database) enabledParts.push(dbInfo.name);
   const subtitleText = `${enabledParts.join(' + ') || 'Custom Software Proposal'} | Annual Cost Proposal (${currencyMeta.code}) | ${quoteDate}`;
 
   const oneTimeRows = [];
-  if (modules.website) oneTimeRows.push({ label: data.devTitle || 'Custom Website Build', val: m.webFee });
+  if (modules.website) oneTimeRows.push({ label: data.devTitle || (isWebsiteOnly ? 'Custom Responsive Website (Website Only)' : 'Custom Website + Admin CMS Build'), val: m.webFee });
   if (modules.customApi) oneTimeRows.push({ label: data.apiTitle || 'Custom REST APIs, Webhooks & Third-Party Service Integration', val: m.apiFee });
   if (modules.whatsapp) oneTimeRows.push({ label: 'WhatsApp Cloud API & Automated Webhook Integration Allowance', val: m.waFee });
   customItems.filter(i => i.billing === 'one-time').forEach(i => oneTimeRows.push({ label: i.label, val: i.y1 }));
 
   const operatingRows = [];
   if (modules.hosting) operatingRows.push({ label: hostInfo.name, y1: m.vpsY1, ren: m.vpsRen, basis: hostInfo.tier });
-  if (modules.domain) operatingRows.push({ label: `${domInfo.name} Domain Registration`, y1: m.domY1, ren: m.domRen, basis: domInfo.tier });
+  if (modules.domain) operatingRows.push({ label: `${domInfo.name} Domain Registration${clientDomain ? ` (${clientDomain})` : ''}`, y1: m.domY1, ren: m.domRen, basis: `${clientDomain ? `${clientDomain} · ` : ''}${domInfo.tier}` });
   if (modules.database) operatingRows.push({ label: dbInfo.name, y1: m.dbY1, ren: m.dbRen, basis: dbBasisText });
   if (modules.backups) operatingRows.push({ label: 'Automated Cloud Backups / Object Storage', y1: m.bakY1, ren: m.bakRen, basis: 'Daily snapshot reserve' });
   if (modules.whatsapp) operatingRows.push({ label: 'Meta WhatsApp Messaging Allowance', y1: m.waY1, ren: m.waRen, basis: 'Direct Meta Cloud usage reserve' });
@@ -220,6 +234,11 @@ function buildProposalEmailHtml(data) {
         <div>
           <h1 style="margin:0;font-size:24px;font-weight:800;color:#0f2843;letter-spacing:-0.01em;">${escHtml(clientHeading)}</h1>
           <p style="margin:4px 0 0;font-size:13px;color:#475569;">${escHtml(subtitleText)}</p>
+          <p style="margin:6px 0 0;font-size:12px;color:#0f2843;">
+            ${clientDomain ? `<span style="display:inline-block;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 8px;border-radius:4px;font-weight:700;margin-right:6px;">Business Domain: ${escHtml(clientDomain)}</span>` : ''}
+            <span style="display:inline-block;background:#f1f5f9;border:1px solid #cbd5e1;padding:2px 8px;border-radius:4px;font-weight:600;margin-right:6px;">Industry: ${escHtml(businessSector)}</span>
+            ${modules.website ? `<span style="display:inline-block;background:#f8fafc;border:1px solid #cbd5e1;padding:2px 8px;border-radius:4px;font-weight:600;">Mode: ${isWebsiteOnly ? 'Website Only' : 'Website + Admin CMS'}</span>` : ''}
+          </p>
         </div>
         <div style="text-align:right;">
           <span style="display:inline-block;background:#0f2843;color:#ffffff;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:0.04em;">ANNUAL COST PROPOSAL</span>
@@ -230,7 +249,7 @@ function buildProposalEmailHtml(data) {
       <div style="margin-bottom:22px;">
         <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f2843;">Project overview</h3>
         <p style="margin:0;font-size:13px;color:#334155;">
-          Modular architecture and annual budget proposal prepared for <strong>${escHtml(data.clientCompany || data.clientName)}</strong> covering ${escHtml(enabledParts.join(', '))}. All quoted prices are stated in <strong>${escHtml(currencyMeta.code)} (${escHtml(currencyMeta.sym.trim())})</strong>.
+          Modular architecture and annual budget proposal prepared for <strong>${escHtml(data.clientCompany || data.clientName)}</strong> (${escHtml(businessSector)}${clientDomain ? `, Domain: <strong>${escHtml(clientDomain)}</strong>` : ''}) covering ${escHtml(enabledParts.join(', '))}. All quoted prices are stated in <strong>${escHtml(currencyMeta.code)} (${escHtml(currencyMeta.sym.trim())})</strong>.
         </p>
       </div>
 
